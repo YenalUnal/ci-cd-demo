@@ -1,0 +1,41 @@
+name: Uctan Uca CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  # 1. AŞAMA: Sürekli Entegrasyon (CI - Otomatik Test)
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu Cek (Checkout)
+        uses: actions/checkout@v4
+
+      - name: Python Kurulumu
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Bagimliliklari Yukle
+        run: |
+          pip install -r requirements.txt
+
+      - name: Birim Testlerini Calistir (Pytest)
+        run: |
+          pytest
+
+  # 2. AŞAMA: Sürekli Dağıtım (CD - Canlı Ortama Geçiş)
+  deploy:
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu Cek
+        uses: actions/checkout@v4
+
+      - name: Canli Ortama (Production) Gecis Simülasyonu
+        run: |
+          echo "Testler basariyla gecti. Uygulama paketleniyor ve canli ortama aktariliyor..."
